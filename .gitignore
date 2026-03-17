@@ -1,0 +1,53 @@
+# Пользовательские данные и сгенерированные файлы
+links.txt
+reports/
+.ai/memento/
+
+# Окружение
+.venv/
+venv/
+.env
+.env.local
+
+# Тестовые видео и рабочие папки (не коммитить)
+videos/*
+!videos/.gitkeep
+output/*
+!output/.gitkeep
+tmp/*
+!tmp/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Mypy
+.mypy_cache/
+.dmypy.json
+
+# Pytest
+.pytest_cache/
+.cache/
+
+# Ruff
+.ruff_cache/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db

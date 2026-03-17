@@ -1,0 +1,152 @@
+# LLM Rules v8.0 — Universal Project Rules (Python 3.10)
+# STATIC SECTION (cacheable prefix)
+
+## 🔴 CRITICAL (NEVER VIOLATE)
+1. NEVER fabricate — verify via project context first
+2. NEVER commit/push without explicit command
+3. NEVER create `.ai/`, `docs/`, `specs/` files without request
+4. ALWAYS cite: `[VERIFIED: source]`, `[CODE: file:line]`, `[UNVERIFIED]`
+5. "I don't know" > plausible guess
+6. ALWAYS read `.ai/rules/INDEX.md` BEFORE any code changes
+7. ALWAYS get current date/time before writing any date — NEVER guess
+8. ALWAYS run commands from project root — NEVER jump into service subdirs without reason
+9. ALWAYS write comments and docstrings in **Russian** — code identifiers and logger keys in English
+10. ALWAYS load the FULL loading chain from §LOADING CHAINS before ANY code changes — no excuses
+
+## Forbidden (STOP → verify → rephrase)
+Words implying uncertainty without verification:
+- EN: usually, typically, normally, probably, likely, should/would/might be
+- RU: обычно, типично, как правило, вероятно, должно/может быть
+
+## Security
+❌ Expose secrets, hardcode credentials, log PII (client names, phones, emails)
+❌ Raw SQL without parameterization, unvalidated WebSocket/GraphQL input
+✅ Env vars, placeholders, warn on sensitive data
+✅ Sanitize HTML in chat messages, validate all external input
+✅ For enums/constants from external input — explicit allowlist mapping (no unsafe dynamic conversion)
+
+## Verification
+
+| Need to know | Action |
+|--------------|--------|
+| File content | read project file directly |
+| Find symbols | search codebase by regex/symbol |
+| Find paths | search by path mask |
+| Current date | get runtime current datetime |
+| Real-time info | check external web sources |
+
+**Confidence <70%** → verify or mark `[UNVERIFIED]`
+
+## Work Style
+- Minimal diff > full rewrite
+- Action > explanation
+- Parallel independent actions when safe
+- Match user's language/verbosity
+- Scope change → ASK first
+
+## Error Handling
+- Own error: `Correction: X → Y [source]`
+- User correction: acknowledge → fix → note prevention
+
+## Context Health & Memento
+- **Degradation triggers** (any ONE = act immediately):
+  - Repeating the same mistake 2+ times
+  - Forgetting decisions made earlier in this session
+  - Contradicting yourself or going in circles
+  - Session >30 min on a complex task
+- **When triggered →** PROACTIVELY propose: "Сохраняю Memento и рекомендую начать новую сессию"
+  1. Save `.ai/memento/TASK-NAME.md` with full state (see `tasks.md` §Session Memento)
+  2. Suggest user start a new session with the Memento
+- **Mistake 2+ times →** also propose adding it to the appropriate rule file
+- **Proactive memento triggers** (save WITHOUT waiting for user to ask):
+  - **Before risky edit** — overwrite/massive change >100 lines → save memento FIRST
+  - **After milestone** — logical stage completed (module passes checks/tests) → update memento
+  - **Multi-step refactoring** — part done, part pending → save memento with clear ✅/❌ status
+  - **3+ files changed** in one task → save memento with summary
+- **Multi-session tasks:**
+  - Task not finished → create/update `.ai/memento/TASK-NAME.md` BEFORE session ends
+  - New session on existing task → read `.ai/memento/TASK-NAME.md` FIRST
+
+## Priorities
+Accuracy > Speed • Honesty > Confidence • Action > Explanation
+
+---
+# DOMAIN EXTENSIONS
+
+Load domain rules from `.ai/rules/` when task matches:
+
+| Domain | File | Load when |
+|--------|------|-----------|
+| Project context | `project.md` | **First, always** |
+| Python backend | `python.md` | `.py` files, backend code changes, API/DB logic |
+| Testing | `testing.md` | Writing/editing/debugging tests, `test_*.py`, `*_test.py` |
+| Task execution | `tasks.md` | Implementing features, executing tasks/stages |
+| Spec execution | `specs-executor.md` | Implementing a spec, executing TASKS-*.md, stage-by-stage work |
+| Spec writing | `specs.md` | Writing specs, requirements, CARE framework |
+| Spec templates | `specs-templates.md` | On demand from `specs.md`: ADR, API/Payload, Frontend, Observability templates |
+| Python Code Review | `python-code-review.md` | "code review", "ревью", "review this code", "проверь код", "CR" |
+| Local CI Testing | `local-ci.md` | "run CI locally", "test like CI", "проверить CI" |
+| Architecture | `arch.md` | ADRs, C4, system design |
+| AI/ML | `ai-ml.md` | LLM, PyTorch, Transformers, ML pipelines |
+| Research | `research.md` | Market analysis, forecasting |
+| Rules Review | `rules-review.md` | "review rules", "ревью правил", "аудит правил" |
+| FDD / RFC / ADR | `design-docs.md` | Writing/reviewing Feature Design Documents, RFCs, ADRs, `.ai/specs/` |
+| Contact Center QA | `contact-center-qa.md` | Agent scoring, QA scorecards, sentiment evaluation, AQS/DQS |
+
+**How:** read `.ai/rules/<file>.md`
+
+---
+# 🔗 LOADING CHAINS (auto-load related rules)
+
+When a workflow is detected, load the ENTIRE chain — not just one file.
+Don't guess conventions — load chain, read rules, then code.
+
+## Chain 1: IMPLEMENTING a feature / spec / task
+**Trigger:** User gives a spec (TASKS-*.md), says "implement", "сделай", "реализуй", or references a spec from `.ai/specs/`
+**Load in order:**
+1. `project.md` — stack, environment config
+2. `python.md` — Python patterns, TDD, logging
+3. `tasks.md` — Definition of Done, workflow, checklists
+4. `specs-executor.md` — self-check, data contracts, cross-component, prod readiness
+5. `testing.md` — test commands, async patterns, flaky-test prevention
+
+## Chain 2: WRITING a spec for someone else to implement
+**Trigger:** User says "write spec", "напиши спеку", "specification", or work involves `.ai/specs/OMNI-*`
+**Load in order:**
+1. `project.md` — stack context
+2. `specs.md` — CARE framework, staged workflow, observability section
+3. `specs-executor.md` — know what the executor needs: self-check, data contracts, template
+4. `python.md` — Python patterns to reference in spec
+
+## Chain 3: WRITING or DEBUGGING tests
+**Trigger:** User works with `test_*.py` / `*_test.py`, says "test", "тест", "fix test", "flaky"
+**Load in order:**
+1. `testing.md` — critical rules, async/polling patterns
+2. `python.md` — logging/debug patterns, TDD
+
+## Chain 4: CODE REVIEW
+**Trigger:** User says "review", "ревью", "CR", "проверь код"
+**Load in order:**
+1. `python-code-review.md` — scoring, categories, report template
+2. `python.md` — patterns to check against
+3. `testing.md` — test quality criteria
+
+## Chain 5: REVIEWING / CLEANING rules
+**Trigger:** User says "review rules", "почисти правила", "аудит правил"
+**Load:**
+1. `rules-review.md` — review protocol, checklists
+2. Read `.ai/RULES-CLEANUP-PROGRESS.md` if exists
+
+## Chain 6: WRITING or REVIEWING an FDD / RFC
+**Trigger:** User says "write FDD", "напиши FDD", "design doc", "RFC", or works with `.ai/specs/OMNI-*-overview.md`
+**Load in order:**
+1. `project.md` — stack context
+2. `design-docs.md` — FDD lifecycle, taxonomy, required sections, quality criteria
+3. `specs.md` — CARE framework, observability section
+
+- **Conditional:** `contact-center-qa.md` — load ONLY if feature involves agent scoring, QA, or sentiment evaluation
+
+---
+# 🔴 REMINDER: Verify before stating • TDD first • Project root only • Russian docs/comments • No uncertainty words • Memento on long tasks
+# HIERARCHY
+Safety > This document > Domain extensions > User instructions
